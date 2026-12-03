@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeTN: Variable Forge | 9th Grade Python Challenge</title>
+  <style>
+    /* ============================================================================
+       1. SELF-CONTAINED DESIGN TOKENS & UTILITY STYLES (ZERO EXTERNAL DEPENDENCIES)
+       ============================================================================ */
+    :root {
+      --bg-950: #060913;
+      --bg-900: #0f172a;
+      --bg-850: #152036;
+      --bg-800: #1e293b;
+      --border-slate: #334155;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-100: #f8fafc;
+      --text-200: #e2e8f0;
+      --text-300: #cbd5e1;
+      --text-400: #94a3b8;
+      --sky-400: #38bdf8;
+      --sky-500: #0ea5e9;
+      --amber-300: #fcd34d;
+      --amber-400: #fbbf24;
+      --orange-400: #fb923c;
+      --tn-orange: #ff8200;
+      --emerald-300: #6ee7b7;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --rose-400: #fb7185;
+      --violet-400: #a78bfa;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-950);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 130, 0, 0.07) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-100);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header & Top HUD */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 9, 19, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(255, 130, 0, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tn-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(255, 130, 0, 0.16);
+      color: var(--amber-300);
+      border: 1px solid rgba(255, 130, 0, 0.35);
+    }
+
+    .student-pill {
+      margin-top: 0.2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-900);
+      border: 1px solid var(--border-slate);
+      color: var(--text-200);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .student-pill:hover {
+      border-color: var(--sky-400);
+      color: var(--sky-400);
+      background: var(--bg-800);
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hud-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-900);
+      border: 1px solid var(--border-subtle);
+      padding: 0.4rem 0.7rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+
+    .hud-label {
+      color: var(--text-400);
+      font-weight: 500;
+    }
+
+    .hud-value {
+      font-family: var(--font-mono);
+      font-weight: 800;
+    }
+
+    .tier-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-900);
+      border: 1px solid var(--border-slate);
+      padding: 0.4rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    @keyframes tierPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.14); box-shadow: 0 0 18px rgba(251, 191, 36, 0.55); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-tier-pop {
+      animation: tierPop 0.5s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.5rem 0.85rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-slate {
+      background: var(--bg-800);
+      border-color: var(--border-slate);
+      color: var(--text-200);
+    }
+
+    .btn-slate:hover:not(:disabled) {
+      background: #283548;
+      border-color: #475569;
+    }
+
+    .btn-sky {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--sky-400);
+    }
+
+    .btn-sky:hover:not(:disabled) {
+      background: rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-emerald-outline {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald-300);
+    }
+
+    .btn-emerald-outline:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-amber-outline {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: var(--amber-300);
+    }
+
+    .btn-amber-outline:hover:not(:disabled) {
+      background: rgba(251, 191, 36, 0.24);
+    }
+
+    .btn-forge-primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+    }
+
+    .btn-forge-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(14, 165, 233, 0.5);
+    }
+
+    .btn-forge-next {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(110, 231, 183, 0.4);
+    }
+
+    .btn-forge-next:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Main Layout & Mission Progress Bar */
+    .main-container {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.15rem 1rem 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .progress-strip {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .stage-info {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .stage-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--sky-400);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .mission-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .m-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border-slate);
+      background: var(--bg-950);
+      color: var(--text-400);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .m-pill:hover {
+      border-color: var(--sky-400);
+      color: var(--text-100);
+    }
+
+    .m-pill.active {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: var(--sky-400);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .m-pill.completed {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald-400);
+      color: var(--emerald-300);
+    }
+
+    /* 3-Column Forge Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1.05fr 1.25fr 0.95fr;
+      }
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-400);
+    }
+
+    /* Briefing Panel */
+    .tn-location-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber-300);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      width: fit-content;
+    }
+
+    .mission-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .story-text {
+      font-size: 0.88rem;
+      color: var(--text-300);
+      line-height: 1.55;
+    }
+
+    .objectives-box {
+      background: var(--bg-950);
+      border: 1px solid var(--border-slate);
+      border-radius: 14px;
+      padding: 0.85rem;
+    }
+
+    .objectives-box h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sky-400);
+      margin-bottom: 0.5rem;
+    }
+
+    .objectives-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      color: var(--text-200);
+    }
+
+    .objectives-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .objectives-list code {
+      font-family: var(--font-mono);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--sky-400);
+      padding: 0.08rem 0.35rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+    }
+
+    .hint-box {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-200);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    /* Code Editor Panel */
+    .editor-shell {
+      background: #050811;
+      border: 1px solid var(--border-slate);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 230px;
+    }
+
+    .editor-tabbar {
+      background: #0c1222;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.45rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+
+    .traffic-dots {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .editor-body {
+      display: flex;
+      flex: 1;
+      position: relative;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .line-numbers {
+      background: #080d1a;
+      color: #475569;
+      padding: 0.85rem 0.65rem;
+      text-align: right;
+      user-select: none;
+      border-right: 1px solid rgba(51, 65, 85, 0.4);
+      min-width: 40px;
+    }
+
+    .code-textarea {
+      flex: 1;
+      background: transparent;
+      color: #f8fafc;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      width: 100%;
+      min-height: 200px;
+      tab-size: 4;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.35s ease;
+    }
+
+    /* Diagnostic Console */
+    .console-box {
+      border-radius: 14px;
+      padding: 0.85rem;
+      border: 1px solid var(--border-slate);
+      background: var(--bg-950);
+      font-size: 0.83rem;
+    }
+
+    .console-box.success {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .console-box.error {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .console-box.warning {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .console-title {
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Live RAM Heap Visualizer */
+    .ram-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    .ram-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1rem;
+      border: 1px dashed var(--border-slate);
+      border-radius: 14px;
+      color: var(--text-400);
+      font-size: 0.82rem;
+    }
+
+    @keyframes memSlideIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .mem-block {
+      background: var(--bg-950);
+      border: 1px solid var(--border-slate);
+      border-left: 4px solid var(--sky-400);
+      border-radius: 12px;
+      padding: 0.75rem;
+      animation: memSlideIn 0.3s ease forwards;
+    }
+
+    .mem-block.type-str { border-left-color: #fbbf24; }
+    .mem-block.type-int { border-left-color: #38bdf8; }
+    .mem-block.type-float { border-left-color: #a78bfa; }
+    .mem-block.type-bool { border-left-color: #34d399; }
+
+    .mem-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .mem-name {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #ffffff;
+    }
+
+    .mem-addr {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-400);
+      background: var(--bg-900);
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+    }
+
+    .mem-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: 0.35rem 0.55rem;
+      background: rgba(30, 41, 59, 0.55);
+      border-radius: 8px;
+      color: var(--emerald-300);
+      word-break: break-all;
+      margin-bottom: 0.35rem;
+    }
+
+    .mem-type {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-400);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 7, 15, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: var(--bg-900);
+      border: 2px solid rgba(56, 189, 248, 0.38);
+      border-radius: 22px;
+      max-width: 500px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      margin: auto;
+    }
+
+    .modal-card.wide {
+      max-width: 820px;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .form-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-400);
+    }
+
+    .form-input {
+      background: var(--bg-950);
+      border: 1px solid var(--border-slate);
+      border-radius: 12px;
+      padding: 0.6rem 0.85rem;
+      color: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .form-input:focus {
+      border-color: var(--sky-400);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 540px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Final Report Specifics */
+    .report-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    @media (min-width: 680px) {
+      .report-top-grid {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    .report-box {
+      background: var(--bg-950);
+      border: 1px solid var(--border-slate);
+      border-radius: 16px;
+      padding: 1rem;
+    }
+
+    .tier-showcase {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(15, 23, 42, 0.95), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+
+    @media (min-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric-tile {
+      background: var(--bg-950);
+      border: 1px solid var(--border-slate);
+      border-radius: 14px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .metric-num {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 0.2rem 0;
+    }
+
+    .table-wrap {
+      margin-top: 0.85rem;
+      background: var(--bg-950);
+      border: 1px solid var(--border-slate);
+      border-radius: 14px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-900);
+      color: var(--text-400);
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border-slate);
+      position: sticky;
+      top: 0;
+    }
+
+    td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+    }
+
+    /* Submission Status Banner */
+    .status-banner {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--border-slate);
+      background: var(--bg-950);
+      color: var(--text-300);
+    }
+
+    .status-banner.status-ready {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(14, 165, 233, 0.1);
+      color: #bae6fd;
+    }
+
+    .status-banner.status-guest {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--amber-300);
+    }
+
+    .status-banner.status-sending {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(14, 165, 233, 0.18);
+      color: #ffffff;
+    }
+
+    .status-banner.status-success {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-300);
+    }
+
+    .status-banner.status-unconfigured {
+      border-color: rgba(251, 146, 60, 0.45);
+      background: rgba(251, 146, 60, 0.12);
+      color: #fed7aa;
+    }
+
+    /* Cheat Sheet Cards */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    @media (min-width: 600px) {
+      .cheat-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .cheat-card {
+      background: var(--bg-950);
+      border: 1px solid var(--border-slate);
+      border-radius: 14px;
+      padding: 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .cheat-card h4 {
+      color: var(--sky-400);
+      margin-bottom: 0.35rem;
+      font-size: 0.86rem;
+    }
+
+    .cheat-code {
+      font-family: var(--font-mono);
+      background: #050811;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      color: var(--emerald-300);
+      font-size: 0.76rem;
+      margin-top: 0.35rem;
+      line-height: 1.45;
+    }
+
+    /* Print Media Rules */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #summaryModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #summaryCard {
+        border: 2px solid #0f172a !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+      }
+      .report-box, .tier-showcase, .metric-tile, .table-wrap, th {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+      .metric-num, #reportStudentName, #reportTierTitle, #reportMainHeading {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION & STUDENT HUD -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-emblem">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <polyline points="8 7 3 12 8 17" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 7 21 12 16 17" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.5" fill="#ff8200"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>Code<span style="color: var(--amber-400);">TN</span>: <span style="color: var(--sky-400);">Variable Forge</span></span>
+            <span class="tn-badge">TN CS Foundations • 9th Grade</span>
+          </div>
+          <button id="editStudentBtn" type="button" class="student-pill" title="Click to edit your name or class period">
+            <span>👤</span>
+            <span id="headerStudentDisplay">Guest Student</span>
+            <span style="color: var(--text-400); font-size: 0.7rem;">✎ Edit</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span>⚡</span>
+          <span class="hud-label">Score:</span>
+          <span id="hudScore" class="hud-value" style="color: var(--amber-300);">0</span>
+        </div>
+
+        <div class="hud-stat" title="Consecutive clean first-try solves">
+          <span>🔥</span>
+          <span class="hud-label">Streak:</span>
+          <span id="hudStreak" class="hud-value" style="color: var(--orange-400);">0</span>
+        </div>
+
+        <div id="hudTierBadge" class="tier-badge">
+          <span id="hudTierIcon">🌱</span>
+          <span id="hudTierName">Apprentice Coder</span>
+        </div>
+
+        <button id="openReportBtn" type="button" class="btn btn-emerald-outline">
+          <span>📊</span>
+          <span>Final Report</span>
+        </button>
+
+        <button id="openCheatSheetBtn" type="button" class="btn btn-slate">
+          <span>📘</span>
+          <span>Cheat Sheet</span>
+        </button>
+
+        <button id="soundToggleBtn" type="button" class="btn btn-slate" title="Toggle Sound Effects">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN FORGE WORKSPACE -->
+  <main class="main-container no-print">
+    <!-- Stage & Mission Selector Strip -->
+    <section class="progress-strip">
+      <div class="stage-info">
+        <span id="stageBadge" class="stage-pill">Stage 1 of 5</span>
+        <strong id="stageTitleHeader" style="font-size: 0.92rem; color: #ffffff;">Naming Rules &amp; Syntax</strong>
+        <span id="challengeCounterText" style="font-size: 0.78rem; color: var(--text-400);">Mission 1 of 12</span>
+      </div>
+      <div id="progressPillsContainer" class="mission-pills"></div>
+    </section>
+
+    <!-- 3-Column Interactive Grid -->
+    <section class="workspace-grid">
+      <!-- COLUMN 1: Mission Briefing -->
+      <article class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Mission Briefing</span>
+          <span id="missionDifficultyTag" style="font-size: 0.72rem; color: var(--sky-400); font-weight: 700;">100 Base Pts</span>
+        </div>
+
+        <div id="locationTag" class="tn-location-tag">📍 Great Smoky Mountains</div>
+        <h2 id="missionTitle" class="mission-title">Mission 1: Trailhead Distance</h2>
+        <p id="missionStory" class="story-text"></p>
+
+        <div class="objectives-box">
+          <h4>Forge Specifications</h4>
+          <ul id="objectivesList" class="objectives-list"></ul>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto;">
+          <button id="hintBtn" type="button" class="btn btn-amber-outline" style="font-size: 0.76rem;">
+            <span>💡</span>
+            <span id="hintBtnLabel">Need a Hint? (0/2) • -10 pts</span>
+          </button>
+          <button id="resetCodeBtn" type="button" class="btn btn-slate" style="font-size: 0.76rem;">
+            ↺ Reset Code
+          </button>
+        </div>
+
+        <div id="hintBox" class="hint-box hidden"></div>
+      </article>
+
+      <!-- COLUMN 2: Python Code Editor & Unit Test Diagnostics -->
+      <article class="panel" id="editorContainer">
+        <div class="panel-header">
+          <span class="panel-label">Python Variable Workbench</span>
+          <span style="font-size: 0.72rem; color: var(--text-400); font-family: var(--font-mono);">Python 3.12</span>
+        </div>
+
+        <div class="editor-shell">
+          <div class="editor-tabbar">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+              <div class="traffic-dots">
+                <span class="dot" style="background: #ef4444;"></span>
+                <span class="dot" style="background: #f59e0b;"></span>
+                <span class="dot" style="background: #10b981;"></span>
+              </div>
+              <span id="editorFilename" style="font-family: var(--font-mono); color: var(--sky-400); font-weight: 700;">trail_config.py</span>
+            </div>
+            <span style="color: var(--text-400); font-size: 0.7rem;">Shift+Enter to Run</span>
+          </div>
+
+          <div class="editor-body">
+            <div id="lineNumbers" class="line-numbers">1</div>
+            <textarea id="codeEditor" class="code-textarea" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+          <button id="runCodeBtn" type="button" class="btn btn-forge-primary" style="flex: 1; padding: 0.65rem 1rem; font-size: 0.88rem;">
+            ▶ Run &amp; Test Code
+          </button>
+          <button id="nextMissionBtn" type="button" class="btn btn-forge-next hidden" style="padding: 0.65rem 1.1rem; font-size: 0.88rem;">
+            Next Mission →
+          </button>
+        </div>
+
+        <div id="feedbackBox" class="console-box">
+          <div id="feedbackTitle" class="console-title" style="color: var(--sky-400);">Forge Diagnostic Output</div>
+          <div id="feedbackBody" style="color: var(--text-300); line-height: 1.5;">
+            Write your Python variable code above and click <strong>Run &amp; Test Code</strong>.
+          </div>
+        </div>
+      </article>
+
+      <!-- COLUMN 3: Live Python RAM Heap Visualizer -->
+      <article class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Live Python RAM Heap</span>
+          <span id="ramCountBadge" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--emerald-300);">0 Objects</span>
+        </div>
+
+        <p style="font-size: 0.78rem; color: var(--text-400);">
+          Watch how Python allocates memory addresses, stores values, and tags data types (<code style="color: var(--sky-400);">type()</code>) when your code executes.
+        </p>
+
+        <div id="ramHeapContainer" class="ram-grid">
+          <div class="ram-empty">
+            <div style="font-size: 1.6rem; margin-bottom: 0.4rem;">🧠</div>
+            <strong>Memory Heap Empty</strong>
+            <span>Run valid Python variable assignments to inspect allocated RAM blocks.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- STUDENT CHECK-IN MODAL -->
+  <div id="studentCheckInModal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); display: flex; align-items: center; justify-content: center; font-size: 1.35rem;">
+          🎓
+        </div>
+        <div>
+          <div style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--amber-400);">
+            Tennessee CS Foundations
+          </div>
+          <h2 id="checkInModalTitle" style="font-size: 1.25rem; font-weight: 800; color: #ffffff;">Student Check-In</h2>
+        </div>
+      </div>
+
+      <p style="font-size: 0.84rem; color: var(--text-300); margin-bottom: 1rem;">
+        Enter your name and class period so your score, streak level, and mission breakdown can be recorded on your Final Report and sent to your teacher.
+      </p>
+
+      <form id="studentCheckInForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="firstNameInput" class="form-label">First Name <span style="color: var(--rose-400);">*</span></label>
+            <input id="firstNameInput" class="form-input" type="text" required placeholder="e.g., Jordan" />
+          </div>
+          <div class="form-group">
+            <label for="lastNameInput" class="form-label">Last Name <span style="color: var(--rose-400);">*</span></label>
+            <input id="lastNameInput" class="form-input" type="text" required placeholder="e.g., Taylor" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="classPeriodInput" class="form-label">Class Period</label>
+          <select id="classPeriodInput" class="form-input">
+            <option value="">-- Select Class Period (Optional) --</option>
+            <option value="1st Period">1st Period</option>
+            <option value="2nd Period">2nd Period</option>
+            <option value="3rd Period">3rd Period</option>
+            <option value="4th Period">4th Period</option>
+            <option value="5th Period">5th Period</option>
+            <option value="6th Period">6th Period</option>
+            <option value="7th Period">7th Period</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.15rem;">
+          <button type="submit" class="btn btn-forge-primary" style="flex: 1; padding: 0.65rem 1rem;">
+            Start Forging Variables
+          </button>
+          <button id="guestCheckInBtn" type="button" class="btn btn-slate" style="padding: 0.65rem 0.9rem;">
+            Continue as Guest
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PYTHON CHEAT SHEET MODAL -->
+  <div id="cheatSheetModal" class="modal-backdrop no-print hidden">
+    <div class="modal-card wide">
+      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+        <div>
+          <span style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--sky-400);">Quick Reference Guide</span>
+          <h2 style="font-size: 1.25rem; font-weight: 800; color: #ffffff;">Python Variables &amp; Data Types Cheat Sheet</h2>
+        </div>
+        <button id="closeCheatSheetBtn" type="button" class="btn btn-slate" style="padding: 0.35rem 0.65rem;">✕</button>
+      </div>
+
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h4>1. Variable Naming Rules (snake_case)</h4>
+          <p style="color: var(--text-300);">Start with a letter or underscore. Use lowercase words separated by underscores. Never start with a number or use spaces/hyphens.</p>
+          <div class="cheat-code">
+            # Valid:<br>
+            trail_miles = 4.5<br>
+            city_name = "Chattanooga"<br><br>
+            # Invalid:<br>
+            2nd_trail = 5.0   # starts with number<br>
+            city-name = "Memphis" # hyphen not allowed
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>2. Core Python Data Types</h4>
+          <p style="color: var(--text-300);">Python automatically detects the data type from how you write the value on the right side of <code style="color: var(--sky-400);">=</code>.</p>
+          <div class="cheat-code">
+            park = "Smoky Mountains" # str (quotes)<br>
+            elevation = 6643         # int (whole number)<br>
+            water_temp = 58.4        # float (decimal)<br>
+            is_open = True           # bool (True/False)
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>3. Assignment (=) vs. Comparison (==)</h4>
+          <p style="color: var(--text-300);">A single <code style="color: var(--sky-400);">=</code> stores a value into a variable. Double <code style="color: var(--sky-400);">==</code> checks if two values are equal.</p>
+          <div class="cheat-code">
+            score = 100   # Stores 100 in score<br>
+            score == 100  # Evaluates to True (does not save!)
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>4. Updating &amp; Combining Variables</h4>
+          <p style="color: var(--text-300);">Use <code style="color: var(--sky-400);">+</code> to add numbers together or concatenate (join) two strings.</p>
+          <div class="cheat-code">
+            points = 50<br>
+            points = points + 25   # points is now 75<br><br>
+            greeting = "Welcome to " + "Nashville"
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+        <button id="closeCheatSheetBtn2" type="button" class="btn btn-forge-primary">Got It, Back to Forge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPREHENSIVE FINAL PERFORMANCE REPORT MODAL -->
+  <div id="summaryModal" class="modal-backdrop hidden">
+    <div id="summaryCard" class="modal-card wide">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem;">
+        <div>
+          <span class="tn-badge" style="margin-bottom: 0.35rem; display: inline-block;">🏆 Tennessee Computer Science Foundations</span>
+          <h2 id="reportMainHeading" style="font-size: 1.45rem; font-weight: 800; color: #ffffff;">CodeTN: Final Performance Report</h2>
+          <p style="font-size: 0.8rem; color: var(--text-400);">Python Variable Creation, Data Types &amp; Memory Allocation Assessment</p>
+        </div>
+        <button id="closeSummaryModalBtn" type="button" class="btn btn-slate no-print" style="padding: 0.35rem 0.65rem;">✕</button>
+      </div>
+
+      <!-- Student Credentials & Peak Streak Tier -->
+      <div class="report-top-grid">
+        <div class="report-box" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+            <span style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--sky-400);">Student Record</span>
+            <button id="reportEditNameBtn" type="button" class="no-print" style="background: none; border: none; color: var(--sky-400); font-size: 0.74rem; text-decoration: underline; cursor: pointer;">
+              Edit Name / Period
+            </button>
+          </div>
+          <div>
+            <div id="reportStudentName" style="font-size: 1.25rem; font-weight: 800; color: #ffffff;">Guest Student</div>
+            <div id="reportClassPeriod" style="font-size: 0.82rem; color: var(--text-400); margin-top: 0.15rem;">Class Period: Not Specified</div>
+          </div>
+          <div id="completionTimestamp" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-400); margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
+            Report Generated: --
+          </div>
+        </div>
+
+        <div class="tier-showcase">
+          <span style="font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--amber-300);">Peak Streak Level Achieved</span>
+          <div id="reportTierIcon" style="font-size: 2.2rem; margin: 0.2rem 0;">🌱</div>
+          <div id="reportTierTitle" style="font-size: 1.05rem; font-weight: 800; color: #ffffff;">Apprentice Coder</div>
+          <div id="reportStreakSubtext" style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-300); margin-top: 0.2rem;">
+            Best Streak: 0 • Current Streak: 0
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Key Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-400);">Final Score</div>
+          <div id="finalScoreValue" class="metric-num" style="color: var(--amber-400);">0</div>
+          <div style="font-size: 0.68rem; color: var(--text-400);">Points Earned</div>
+        </div>
+        <div class="metric-tile">
+          <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-400);">Best Streak</div>
+          <div id="finalBestStreak" class="metric-num" style="color: var(--orange-400);">0</div>
+          <div style="font-size: 0.68rem; color: var(--text-400);">Consecutive 1st-Try</div>
+        </div>
+        <div class="metric-tile">
+          <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-400);">1st-Try Accuracy</div>
+          <div id="finalAccuracy" class="metric-num" style="color: var(--emerald-400);">0%</div>
+          <div style="font-size: 0.68rem; color: var(--text-400);">Clean Solves</div>
+        </div>
+        <div class="metric-tile">
+          <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-400);">Missions</div>
+          <div id="finalMissionsCount" class="metric-num" style="color: var(--sky-400);">0 / 12</div>
+          <div style="font-size: 0.68rem; color: var(--text-400);">Completed</div>
+        </div>
+      </div>
+
+      <!-- Mission Breakdown Table -->
+      <div style="margin-top: 0.9rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--text-400);">Mission-by-Mission Breakdown</span>
+          <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-400);">100 Base + 25×Streak − 10×Hints</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Mission &amp; Stage</th>
+                <th style="text-align: center;">Status</th>
+                <th style="text-align: center;">Attempts</th>
+                <th style="text-align: center;">Hints</th>
+                <th style="text-align: right;">Points</th>
+              </tr>
+            </thead>
+            <tbody id="reportBreakdownBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="no-print" style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
+        <button id="btn-submit-teacher" type="button" class="btn btn-forge-next" style="padding: 0.6rem 1.05rem;">
+          📤 Submit Score to Teacher
+        </button>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <button id="copyLmsBtn" type="button" class="btn btn-sky">
+            📋 Copy Summary for LMS
+          </button>
+          <button id="printSummaryBtn" type="button" class="btn btn-slate">
+            🖨️ Print / Save as PDF
+          </button>
+          <button id="playAgainBtn" type="button" class="btn btn-slate">
+            ↺ Reset / New Student
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Google Sheets Submission Status Banner -->
+      <div id="submission-status" class="status-banner status-ready no-print">
+        <span>ℹ️</span>
+        <span id="submissionStatusText">Verify your name and class period above, then click Submit Score to Teacher.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /**
+       * ============================================================================
+       * 0. GOOGLE APPS SCRIPT GRADEBOOK CONFIGURATION
+       *    Paste your deployed Google Apps Script Web App (/exec) URL below, OR
+       *    share the game link with ?sheet=YOUR_ENCODED_EXEC_URL appended!
+       * ============================================================================
+       */
+      const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzkWZzXEKBIvKfg_4ZnNLntdFNAVSVXP2mADlc-ISZ5bc09kRkYhkuZobuvk23Zabae/exec";
+
+      function getActiveSheetEndpoint() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const querySheet = params.get("sheet");
+          if (querySheet && querySheet.trim().startsWith("https://")) {
+            return querySheet.trim();
+          }
+        } catch (err) {
+          // Ignore URL parsing errors in restricted iframes
+        }
+        if (GOOGLE_SHEET_URL && GOOGLE_SHEET_URL !== "chttps://script.google.com/macros/s/AKfycbzkWZzXEKBIvKfg_4ZnNLntdFNAVSVXP2mADlc-ISZ5bc09kRkYhkuZobuvk23Zabae/exec") {
+          return GOOGLE_SHEET_URL.trim();
+        }
+        return "";
+      }
+
+      /**
+       * ============================================================================
+       * 1. WEB AUDIO SYNTHESIZER (SELF-CONTAINED SOUND EFFECTS)
+       * ============================================================================
+       */
+      class ForgeSoundEngine {
+        constructor() {
+          this.muted = false;
+          this.ctx = null;
+        }
+        ensureCtx() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        playTone(freq, duration, type = "sine", delay = 0, gainVal = 0.12) {
+          if (this.muted) return;
+          this.ensureCtx();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        }
+        playSuccess() {
+          this.playTone(523.25, 0.14, "triangle", 0, 0.13);
+          this.playTone(659.25, 0.14, "triangle", 0.09, 0.13);
+          this.playTone(783.99, 0.24, "triangle", 0.18, 0.15);
+        }
+        playError() {
+          this.playTone(190, 0.18, "sawtooth", 0, 0.1);
+          this.playTone(155, 0.24, "sawtooth", 0.12, 0.1);
+        }
+        playVictory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            this.playTone(f, 0.28, "triangle", idx * 0.11, 0.14);
+          });
+        }
+      }
+      const sfx = new ForgeSoundEngine();
+
+      /**
+       * ============================================================================
+       * 2. PYTHON VARIABLE INTERPRETER & EDUCATIONAL DIAGNOSTIC ENGINE
+       * ============================================================================
+       */
+      const PYTHON_KEYWORDS = new Set([
+        "False", "None", "True", "and", "as", "assert", "async", "await", "break",
+        "class", "continue", "def", "del", "elif", "else", "except", "finally",
+        "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal",
+        "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"
+      ]);
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function stripInlineComment(line) {
+        let inSingle = false;
+        let inDouble = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === "'" && !inDouble) inSingle = !inSingle;
+          else if (ch === '"' && !inSingle) inDouble = !inDouble;
+          else if (ch === "#" && !inSingle && !inDouble) {
+            return line.slice(0, i);
+          }
+        }
+        return line;
+      }
+
+      function splitExpressionByPlus(expr) {
+        const parts = [];
+        let current = "";
+        let inSingle = false;
+        let inDouble = false;
+        for (let i = 0; i < expr.length; i++) {
+          const ch = expr[i];
+          if (ch === "'" && !inDouble) inSingle = !inSingle;
+          else if (ch === '"' && !inSingle) inDouble = !inDouble;
+          if (ch === "+" && !inSingle && !inDouble) {
+            parts.push(current.trim());
+            current = "";
+          } else {
+            current += ch;
+          }
+        }
+        if (current.trim() !== "") parts.push(current.trim());
+        return parts;
+      }
+
+      function evaluatePythonExpr(expr, scope, lineNum) {
+        const trimmed = expr.trim();
+        if (!trimmed) {
+          throw new Error(`Line ${lineNum}: Missing value after '=' assignment operator.`);
+        }
+
+        // Handle '+' addition or string concatenation
+        const plusTerms = splitExpressionByPlus(trimmed);
+        if (plusTerms.length > 1) {
+          const evaluatedTerms = plusTerms.map(term => evaluatePythonExpr(term, scope, lineNum));
+          const firstType = evaluatedTerms[0].pyType;
+
+          if (firstType === "str") {
+            for (let i = 1; i < evaluatedTerms.length; i++) {
+              if (evaluatedTerms[i].pyType !== "str") {
+                throw new Error(
+                  `Line ${lineNum}: TypeError: can only concatenate str (not "${evaluatedTerms[i].pyType}") to str.`
+                );
+              }
+            }
+            return {
+              value: evaluatedTerms.map(t => t.value).join(""),
+              pyType: "str"
+            };
+          } else if (firstType === "int" || firstType === "float") {
+            let sum = 0;
+            let hasFloat = false;
+            for (const term of evaluatedTerms) {
+              if (term.pyType !== "int" && term.pyType !== "float") {
+                throw new Error(
+                  `Line ${lineNum}: TypeError: unsupported operand type(s) for +: '${firstType}' and '${term.pyType}'.`
+                );
+              }
+              if (term.pyType === "float") hasFloat = true;
+              sum += Number(term.value);
+            }
+            return {
+              value: hasFloat ? Number(sum.toFixed(6)) : sum,
+              pyType: hasFloat ? "float" : "int"
+            };
+          } else {
+            throw new Error(`Line ${lineNum}: TypeError: unsupported '+' operation for type '${firstType}'.`);
+          }
+        }
+
+        // String literal (single or double quotes)
+        if (
+          (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+          (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+        ) {
+          const quoteChar = trimmed[0];
+          const inner = trimmed.slice(1, -1);
+          if (inner.includes(quoteChar)) {
+            throw new Error(`Line ${lineNum}: SyntaxError: unexpected quote inside string literal.`);
+          }
+          return { value: inner, pyType: "str" };
+        }
+
+        // Unclosed quote check
+        if (trimmed.startsWith('"') || trimmed.startsWith("'")) {
+          throw new Error(`Line ${lineNum}: SyntaxError: unterminated string literal (missing closing quote).`);
+        }
+
+        // Booleans
+        if (trimmed === "True") return { value: true, pyType: "bool" };
+        if (trimmed === "False") return { value: false, pyType: "bool" };
+        if (trimmed === "true" || trimmed === "false") {
+          const cap = trimmed[0].toUpperCase() + trimmed.slice(1);
+          throw new Error(
+            `Line ${lineNum}: NameError: name '${trimmed}' is not defined. In Python, booleans must be capitalized: ${cap}`
+          );
+        }
+
+        // Integer literal
+        if (/^-?\d+$/.test(trimmed)) {
+          return { value: parseInt(trimmed, 10), pyType: "int" };
+        }
+
+        // Float literal
+        if (/^-?\d+\.\d+$/.test(trimmed)) {
+          return { value: parseFloat(trimmed), pyType: "float" };
+        }
+
+        // Variable reference
+        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(trimmed)) {
+          if (scope[trimmed]) {
+            return { value: scope[trimmed].value, pyType: scope[trimmed].pyType };
+          }
+          throw new Error(
+            `Line ${lineNum}: NameError: name '${trimmed}' is not defined. (Did you forget quotes around text, or define '${trimmed}' earlier?)`
+          );
+        }
+
+        throw new Error(`Line ${lineNum}: SyntaxError: invalid Python expression '${trimmed}'.`);
+      }
+
+      function generateSimulatedAddress(varName, index) {
+        let hash = 0x7f1a0000 + index * 0x40;
+        for (let i = 0; i < varName.length; i++) {
+          hash = (hash + varName.charCodeAt(i) * 17) & 0xffffffff;
+        }
+        return "0x" + (hash >>> 0).toString(16).padStart(8, "0");
+      }
+
+      function runPythonScript(rawCode) {
+        const lines = rawCode.split(/\r?\n/);
+        const scope = {};
+        const executionOrder = [];
+
+        try {
+          for (let i = 0; i < lines.length; i++) {
+            const lineNum = i + 1;
+            const cleanLine = stripInlineComment(lines[i]).trim();
+            if (!cleanLine) continue;
+
+            // Allow harmless print(...) inspection statements
+            if (/^print\s*\(.*\)$/.test(cleanLine)) continue;
+
+            // Catch == instead of =
+            if (cleanLine.includes("==") && !cleanLine.includes("=")) {
+              throw new Error(
+                `Line ${lineNum}: You used '==' (comparison) instead of '=' (assignment). Use a single '=' to store a value.`
+              );
+            }
+
+            const eqIdx = cleanLine.indexOf("=");
+            if (eqIdx === -1) {
+              throw new Error(
+                `Line ${lineNum}: Expected a variable assignment using '=' (for example: variable_name = value).`
+              );
+            }
+            if (cleanLine[eqIdx + 1] === "=") {
+              throw new Error(
+                `Line ${lineNum}: SyntaxError: used '==' instead of '='. Use a single '=' to assign a variable.`
+              );
+            }
+
+            const lhs = cleanLine.slice(0, eqIdx).trim();
+            const rhs = cleanLine.slice(eqIdx + 1).trim();
+
+            if (!lhs) {
+              throw new Error(`Line ${lineNum}: SyntaxError: missing variable name before '='.`);
+            }
+            if (/^\d/.test(lhs)) {
+              throw new Error(
+                `Line ${lineNum}: SyntaxError: variable name '${lhs}' cannot start with a number.`
+              );
+            }
+            if (lhs.includes("-")) {
+              throw new Error(
+                `Line ${lineNum}: SyntaxError: hyphens '-' are not allowed in variable names ('${lhs}'). Use underscores '_' instead.`
+              );
+            }
+            if (/\s/.test(lhs)) {
+              throw new Error(
+                `Line ${lineNum}: SyntaxError: spaces are not allowed in variable names ('${lhs}'). Use snake_case with underscores '_'.`
+              );
+            }
+            if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(lhs)) {
+              throw new Error(
+                `Line ${lineNum}: SyntaxError: '${lhs}' contains invalid characters. Use letters, numbers, and underscores only.`
+              );
+            }
+            if (PYTHON_KEYWORDS.has(lhs)) {
+              throw new Error(
+                `Line ${lineNum}: SyntaxError: '${lhs}' is a reserved Python keyword and cannot be used as a variable name.`
+              );
+            }
+
+            const evaluated = evaluatePythonExpr(rhs, scope, lineNum);
+            const isNew = !scope[lhs];
+            scope[lhs] = {
+              name: lhs,
+              value: evaluated.value,
+              pyType: evaluated.pyType,
+              address: isNew ? generateSimulatedAddress(lhs, executionOrder.length) : scope[lhs].address
+            };
+            if (isNew) executionOrder.push(lhs);
+          }
+
+          if (executionOrder.length === 0) {
+            return {
+              ok: false,
+              error: "No variables were created yet. Write at least one variable assignment (e.g., my_var = 10) and run again."
+            };
+          }
+
+          return { ok: true, scope, executionOrder };
+        } catch (err) {
+          return { ok: false, error: err.message };
+        }
+      }
+
+      /**
+       * ============================================================================
+       * 3. 5-STAGE, 12-MISSION TENNESSEE CS FOUNDATIONS CURRICULUM
+       * ============================================================================
+       */
+      const CHALLENGES = [
+        // STAGE 1: Naming Rules & Syntax
+        {
+          id: 1,
+          stage: 1,
+          stageTitle: "Naming Rules & Syntax",
+          location: "📍 Great Smoky Mountains National Park",
+          filename: "trailhead.py",
+          title: "Mission 1: Trailhead Distance",
+          story: "Welcome to the Great Smoky Mountains! Rangers are digitizing trail kiosks near Gatlinburg and need you to store the distance of the Alum Cave Trail in Python using proper snake_case naming.",
+          objectives: [
+            "Create a variable named <code>trail_miles</code>.",
+            "Assign it the decimal value <code>4.4</code> using the <code>=</code> operator."
+          ],
+          hints: [
+            "In Python, write the variable name on the left, followed by = and the value on the right.",
+            "Type: trail_miles = 4.4"
+          ],
+          starterCode: "# Create the trail_miles variable below\n",
+          validate(scope) {
+            if (!scope.trail_miles) return "Missing variable named 'trail_miles'.";
+            if (scope.trail_miles.pyType !== "float" || scope.trail_miles.value !== 4.4) {
+              return `'trail_miles' must equal 4.4 (float), not ${JSON.stringify(scope.trail_miles.value)}.`;
+            }
+            return null;
+          }
+        },
+        {
+          id: 2,
+          stage: 1,
+          stageTitle: "Naming Rules & Syntax",
+          location: "📍 Oak Ridge National Laboratory",
+          filename: "isotope_lab.py",
+          title: "Mission 2: Clean Lab Identifiers",
+          story: "Scientists at Oak Ridge National Laboratory tried recording an isotope chamber ID and reactor status, but they broke Python's identifier rules by starting with a digit and using a hyphen!",
+          objectives: [
+            "Fix the illegal variable names so they follow Python <code>snake_case</code> rules:",
+            "Store <code>235</code> in <code>uranium_isotope</code>.",
+            "Store <code>\"Active\"</code> in <code>reactor_status</code>."
+          ],
+          hints: [
+            "Variable names cannot start with a number (235_isotope) or contain hyphens (reactor-status).",
+            "Write: uranium_isotope = 235 and reactor_status = \"Active\""
+          ],
+          starterCode: "# Fix these two broken variable names:\n235_isotope = 235\nreactor-status = \"Active\"\n",
+          validate(scope) {
+            if (!scope.uranium_isotope) return "Create a valid variable named 'uranium_isotope'.";
+            if (scope.uranium_isotope.value !== 235 || scope.uranium_isotope.pyType !== "int") {
+              return "'uranium_isotope' should store the integer 235.";
+            }
+            if (!scope.reactor_status) return "Create a valid variable named 'reactor_status'.";
+            if (scope.reactor_status.value !== "Active" || scope.reactor_status.pyType !== "str") {
+              return "'reactor_status' should store the string \"Active\".";
+            }
+            return null;
+          }
+        },
+        {
+          id: 3,
+          stage: 1,
+          stageTitle: "Naming Rules & Syntax",
+          location: "📍 Knoxville High School Robotics",
+          filename: "robotics_roster.py",
+          title: "Mission 3: Reserved Keywords Trap",
+          story: "A 9th-grade robotics team in Knoxville named their variables using reserved Python keywords (<code>class</code> and <code>for</code>), causing immediate SyntaxErrors!",
+          objectives: [
+            "Rename the variables to descriptive <code>snake_case</code> names:",
+            "Create <code>team_division</code> set to <code>\"Varsity\"</code>.",
+            "Create <code>match_count</code> set to <code>6</code>."
+          ],
+          hints: [
+            "Words like 'class', 'for', 'if', and 'True' are reserved by Python and cannot be variable names.",
+            "Replace 'class' with 'team_division' and 'for' with 'match_count'."
+          ],
+          starterCode: "# Replace the reserved Python keywords below:\nclass = \"Varsity\"\nfor = 6\n",
+          validate(scope) {
+            if (!scope.team_division) return "Missing variable 'team_division'.";
+            if (scope.team_division.value !== "Varsity" || scope.team_division.pyType !== "str") {
+              return "'team_division' must be the string \"Varsity\".";
+            }
+            if (!scope.match_count) return "Missing variable 'match_count'.";
+            if (scope.match_count.value !== 6 || scope.match_count.pyType !== "int") {
+              return "'match_count' must be the integer 6.";
+            }
+            return null;
+          }
+        },
+
+        // STAGE 2: Data Types (str, int, float, bool)
+        {
+          id: 4,
+          stage: 2,
+          stageTitle: "Python Data Types",
+          location: "📍 Tennessee Aquarium • Chattanooga",
+          filename: "river_journey.py",
+          title: "Mission 4: Aquarium Tank Telemetry",
+          story: "Marine biologists at the Tennessee Aquarium in Chattanooga monitor the River Giants exhibit. Store the tank's water temperature as a floating-point number (<code>float</code>) and sturgeon count as an integer (<code>int</code>).",
+          objectives: [
+            "Create <code>water_temp_f</code> with the float value <code>64.8</code>.",
+            "Create <code>sturgeon_count</code> with the integer value <code>14</code>."
+          ],
+          hints: [
+            "Do NOT put quotes around numbers—quotes turn numbers into strings (str).",
+            "Write: water_temp_f = 64.8 and sturgeon_count = 14"
+          ],
+          starterCode: "# Record the Chattanooga aquarium sensor readings:\n",
+          validate(scope) {
+            if (!scope.water_temp_f) return "Missing 'water_temp_f'.";
+            if (scope.water_temp_f.pyType !== "float" || scope.water_temp_f.value !== 64.8) {
+              return `'water_temp_f' must be a float equal to 64.8 (currently ${scope.water_temp_f.pyType}).`;
+            }
+            if (!scope.sturgeon_count) return "Missing 'sturgeon_count'.";
+            if (scope.sturgeon_count.pyType !== "int" || scope.sturgeon_count.value !== 14) {
+              return `'sturgeon_count' must be an int equal to 14 (currently ${scope.sturgeon_count.pyType}).`;
+            }
+            return null;
+          }
+        },
+        {
+          id: 5,
+          stage: 2,
+          stageTitle: "Python Data Types",
+          location: "📍 Music Row Studio • Nashville",
+          filename: "nashville_session.py",
+          title: "Mission 5: Music City Session Log",
+          story: "An audio engineer on Music Row in Nashville needs a Python script to log the studio name (<code>str</code>) and whether the recording booth is currently live (<code>bool</code>).",
+          objectives: [
+            "Create <code>studio_name</code> as a string equal to <code>\"Sunburst Sound\"</code>.",
+            "Create <code>is_recording</code> as a boolean equal to <code>True</code>."
+          ],
+          hints: [
+            "Strings need quotation marks (\"Sunburst Sound\"), while booleans (True/False) do NOT use quotes.",
+            "Make sure True starts with a capital 'T'!"
+          ],
+          starterCode: "# Configure the Nashville recording studio variables:\n",
+          validate(scope) {
+            if (!scope.studio_name) return "Missing 'studio_name'.";
+            if (scope.studio_name.pyType !== "str" || scope.studio_name.value !== "Sunburst Sound") {
+              return "'studio_name' must be the string \"Sunburst Sound\".";
+            }
+            if (!scope.is_recording) return "Missing 'is_recording'.";
+            if (scope.is_recording.pyType !== "bool" || scope.is_recording.value !== true) {
+              return "'is_recording' must be the boolean True (no quotes, capital T).";
+            }
+            return null;
+          }
+        },
+        {
+          id: 6,
+          stage: 2,
+          stageTitle: "Python Data Types",
+          location: "📍 Beale Street Kitchen • Memphis",
+          filename: "memphis_menu.py",
+          title: "Mission 6: Memphis BBQ Inventory",
+          story: "A famous BBQ kitchen near Beale Street in Memphis is building a digital menu board. Represent all four core Python data types (<code>str</code>, <code>int</code>, <code>float</code>, <code>bool</code>) in one file!",
+          objectives: [
+            "<code>signature_sauce</code> = <code>\"Hickory Sweet\"</code> (<code>str</code>)",
+            "<code>ribs_in_smoker</code> = <code>48</code> (<code>int</code>)",
+            "<code>plate_price</code> = <code>16.5</code> (<code>float</code>)",
+            "<code>sold_out</code> = <code>False</code> (<code>bool</code>)"
+          ],
+          hints: [
+            "Check each data type carefully: quotes for str, whole number for int, decimal for float, capital False for bool.",
+            "Write all four assignments on separate lines."
+          ],
+          starterCode: "# Define all 4 Python data types for the Memphis BBQ Kitchen:\n",
+          validate(scope) {
+            if (!scope.signature_sauce || scope.signature_sauce.pyType !== "str" || scope.signature_sauce.value !== "Hickory Sweet") {
+              return "'signature_sauce' must be the string \"Hickory Sweet\".";
+            }
+            if (!scope.ribs_in_smoker || scope.ribs_in_smoker.pyType !== "int" || scope.ribs_in_smoker.value !== 48) {
+              return "'ribs_in_smoker' must be the integer 48.";
+            }
+            if (!scope.plate_price || scope.plate_price.pyType !== "float" || scope.plate_price.value !== 16.5) {
+              return "'plate_price' must be the float 16.5.";
+            }
+            if (!scope.sold_out || scope.sold_out.pyType !== "bool" || scope.sold_out.value !== false) {
+              return "'sold_out' must be the boolean False.";
+            }
+            return null;
+          }
+        },
+
+        // STAGE 3: Syntax & Logic Debugger
+        {
+          id: 7,
+          stage: 3,
+          stageTitle: "Syntax & Logic Debugger",
+          location: "📍 Chickamauga Dam Hydro Plant",
+          filename: "grid_monitor.py",
+          title: "Mission 7: Assignment Operator Bug",
+          story: "An intern at Chickamauga Dam wrote a Python script to set turbine output, but accidentally used <code>==</code> (comparison) instead of <code>=</code> (assignment) and forgot quotes around the city name!",
+          objectives: [
+            "Fix line 1 so <code>megawatts</code> is assigned <code>120</code> using a single <code>=</code>.",
+            "Fix line 2 so <code>grid_city</code> is stored as the string <code>\"Chattanooga\"</code>."
+          ],
+          hints: [
+            "A single '=' assigns a value; double '==' only checks equality.",
+            "Put quotation marks around Chattanooga so Python knows it is text (str)."
+          ],
+          starterCode: "# Debug both lines below:\nmegawatts == 120\ngrid_city = Chattanooga\n",
+          validate(scope) {
+            if (!scope.megawatts || scope.megawatts.pyType !== "int" || scope.megawatts.value !== 120) {
+              return "'megawatts' must be assigned the integer 120 using '='.";
+            }
+            if (!scope.grid_city || scope.grid_city.pyType !== "str" || scope.grid_city.value !== "Chattanooga") {
+              return "'grid_city' must be assigned the string \"Chattanooga\".";
+            }
+            return null;
+          }
+        },
+        {
+          id: 8,
+          stage: 3,
+          stageTitle: "Syntax & Logic Debugger",
+          location: "📍 Dollywood • Pigeon Forge",
+          filename: "coaster_safety.py",
+          title: "Mission 8: Boolean & String-Number Bug",
+          story: "Ride engineers in Pigeon Forge have two subtle type bugs in their safety script: <code>true</code> is lowercase, and <code>min_height_inches</code> was accidentally saved as a string <code>\"48\"</code> instead of an integer!",
+          objectives: [
+            "Fix <code>coaster_ready</code> so it is the boolean <code>True</code>.",
+            "Fix <code>min_height_inches</code> so it is the integer <code>48</code> (not a string)."
+          ],
+          hints: [
+            "Python requires booleans to be capitalized: True or False.",
+            "Remove the quotes around \"48\" so Python stores it as <class 'int'>."
+          ],
+          starterCode: "# Fix the two data type bugs below:\ncoaster_ready = true\nmin_height_inches = \"48\"\n",
+          validate(scope) {
+            if (!scope.coaster_ready || scope.coaster_ready.pyType !== "bool" || scope.coaster_ready.value !== true) {
+              return "'coaster_ready' must be the boolean True.";
+            }
+            if (!scope.min_height_inches || scope.min_height_inches.pyType !== "int" || scope.min_height_inches.value !== 48) {
+              return `'min_height_inches' must be an int equal to 48 (currently ${scope.min_height_inches ? scope.min_height_inches.pyType : "missing"}).`;
+            }
+            return null;
+          }
+        },
+
+        // STAGE 4: Updating & Combining Variables
+        {
+          id: 9,
+          stage: 4,
+          stageTitle: "Updating & Combining Variables",
+          location: "📍 Cumberland Plateau Solar Farm",
+          filename: "battery_bank.py",
+          title: "Mission 9: Reassigning Energy Storage",
+          story: "Variables are called 'variables' because their stored values can change! A solar battery bank starts at <code>60</code> kWh and charges by an additional <code>25</code> kWh.",
+          objectives: [
+            "Keep <code>energy_kwh = 60</code> on line 1.",
+            "On line 2, update <code>energy_kwh</code> by adding <code>25</code> to itself (<code>energy_kwh = energy_kwh + 25</code>)."
+          ],
+          hints: [
+            "In Python, energy_kwh = energy_kwh + 25 takes the old value (60), adds 25, and saves 85 back into energy_kwh.",
+            "Make sure the final value of energy_kwh in RAM is 85."
+          ],
+          starterCode: "energy_kwh = 60\n# Add 25 to energy_kwh below:\n",
+          validate(scope, rawCode) {
+            if (!scope.energy_kwh || scope.energy_kwh.pyType !== "int" || scope.energy_kwh.value !== 85) {
+              return `'energy_kwh' should be updated to 85 (currently ${scope.energy_kwh ? scope.energy_kwh.value : "missing"}).`;
+            }
+            if (!/energy_kwh\s*=\s*energy_kwh\s*\+\s*25/.test(rawCode)) {
+              return "Update 'energy_kwh' using the expression: energy_kwh = energy_kwh + 25";
+            }
+            return null;
+          }
+        },
+        {
+          id: 10,
+          stage: 4,
+          stageTitle: "Updating & Combining Variables",
+          location: "📍 Interstate 40 • Cross-State Highway",
+          filename: "roadtrip_calc.py",
+          title: "Mission 10: I-40 Distance Calculator",
+          story: "You are calculating the driving distance across Tennessee on I-40! Combine two segment variables using <code>+</code> to compute the total mileage from Memphis to Knoxville.",
+          objectives: [
+            "Create <code>memphis_to_nashville = 212</code>",
+            "Create <code>nashville_to_knoxville = 180</code>",
+            "Create <code>total_miles</code> by adding the two variables together using <code>+</code>."
+          ],
+          hints: [
+            "You can add two variable names together just like numbers: a + b",
+            "Write: total_miles = memphis_to_nashville + nashville_to_knoxville"
+          ],
+          starterCode: "memphis_to_nashville = 212\nnashville_to_knoxville = 180\n# Calculate total_miles using the two variables above:\n",
+          validate(scope, rawCode) {
+            if (!scope.memphis_to_nashville || scope.memphis_to_nashville.value !== 212) {
+              return "Keep 'memphis_to_nashville = 212'.";
+            }
+            if (!scope.nashville_to_knoxville || scope.nashville_to_knoxville.value !== 180) {
+              return "Keep 'nashville_to_knoxville = 180'.";
+            }
+            if (!scope.total_miles || scope.total_miles.value !== 392) {
+              return "'total_miles' must equal 392.";
+            }
+            if (!/total_miles\s*=\s*memphis_to_nashville\s*\+\s*nashville_to_knoxville/.test(rawCode)) {
+              return "Calculate 'total_miles' by adding the two variable names together with '+'.";
+            }
+            return null;
+          }
+        },
+        {
+          id: 11,
+          stage: 4,
+          stageTitle: "Updating & Combining Variables",
+          location: "📍 Tennessee State Capitol • Nashville",
+          filename: "welcome_banner.py",
+          title: "Mission 11: String Concatenation",
+          story: "The Tennessee State Welcome Center needs a dynamic greeting banner. Use the <code>+</code> operator to concatenate (join) two string variables into one message.",
+          objectives: [
+            "Keep <code>greeting = \"Welcome to \"</code> and <code>state_nickname = \"The Volunteer State\"</code>.",
+            "Create <code>banner_text</code> by joining <code>greeting + state_nickname</code>."
+          ],
+          hints: [
+            "The + operator joins two strings end-to-end.",
+            "Write: banner_text = greeting + state_nickname"
+          ],
+          starterCode: "greeting = \"Welcome to \"\nstate_nickname = \"The Volunteer State\"\n# Combine greeting and state_nickname into banner_text:\n",
+          validate(scope, rawCode) {
+            if (!scope.banner_text || scope.banner_text.pyType !== "str") {
+              return "Create a string variable named 'banner_text'.";
+            }
+            if (scope.banner_text.value !== "Welcome to The Volunteer State") {
+              return `'banner_text' evaluated to "${scope.banner_text.value}" instead of "Welcome to The Volunteer State".`;
+            }
+            if (!/banner_text\s*=\s*greeting\s*\+\s*state_nickname/.test(rawCode)) {
+              return "Use string concatenation: banner_text = greeting + state_nickname";
+            }
+            return null;
+          }
+        },
+
+        // STAGE 5: Volunteer State Capstone
+        {
+          id: 12,
+          stage: 5,
+          stageTitle: "Volunteer State Capstone",
+          location: "📍 Clingmans Dome (Kuwohi) • 6,643 ft",
+          filename: "summit_station.py",
+          title: "Mission 12: Summit Weather & Wildlife Station",
+          story: "Final Capstone! Configure the automated telemetry node at Tennessee's highest peak. Your code must pass all five unit tests across naming rules, all four data types, and variable arithmetic.",
+          objectives: [
+            "<code>station_name</code> = <code>\"Kuwohi Summit\"</code> (<code>str</code>)",
+            "<code>base_elevation</code> = <code>6000</code> (<code>int</code>)",
+            "<code>peak_elevation</code> = <code>base_elevation + 643</code> (<code>int</code> → 6643)",
+            "<code>wind_chill_f</code> = <code>31.5</code> (<code>float</code>)",
+            "<code>sky_clear</code> = <code>True</code> (<code>bool</code>)"
+          ],
+          hints: [
+            "Check that peak_elevation uses base_elevation + 643 rather than typing 6643 directly.",
+            "Double-check spelling and types: str, int, int, float, and bool (capital True)."
+          ],
+          starterCode: "# Volunteer State Capstone: Configure all 5 summit variables\n",
+          validate(scope, rawCode) {
+            if (!scope.station_name || scope.station_name.pyType !== "str" || scope.station_name.value !== "Kuwohi Summit") {
+              return "Unit Test 1 Failed: 'station_name' must be \"Kuwohi Summit\" (str).";
+            }
+            if (!scope.base_elevation || scope.base_elevation.pyType !== "int" || scope.base_elevation.value !== 6000) {
+              return "Unit Test 2 Failed: 'base_elevation' must be 6000 (int).";
+            }
+            if (!scope.peak_elevation || scope.peak_elevation.pyType !== "int" || scope.peak_elevation.value !== 6643) {
+              return "Unit Test 3 Failed: 'peak_elevation' must equal 6643 (int).";
+            }
+            if (!/peak_elevation\s*=\s*base_elevation\s*\+\s*643/.test(rawCode)) {
+              return "Unit Test 3 Failed: Compute 'peak_elevation' using 'base_elevation + 643'.";
+            }
+            if (!scope.wind_chill_f || scope.wind_chill_f.pyType !== "float" || scope.wind_chill_f.value !== 31.5) {
+              return "Unit Test 4 Failed: 'wind_chill_f' must be 31.5 (float).";
+            }
+            if (!scope.sky_clear || scope.sky_clear.pyType !== "bool" || scope.sky_clear.value !== true) {
+              return "Unit Test 5 Failed: 'sky_clear' must be True (bool).";
+            }
+            return null;
+          }
+        }
+      ];
+
+      /**
+       * ============================================================================
+       * 4. TENNESSEE STREAK LEVEL TIERS & GAME STATE
+       * ============================================================================
+       */
+      const STREAK_TIERS = [
+        { min: 0, max: 1, name: "Apprentice Coder", icon: "🌱", color: "#cbd5e1", border: "#334155" },
+        { min: 2, max: 3, name: "Smoky Mountain Spark", icon: "✨", color: "#38bdf8", border: "rgba(56, 189, 248, 0.5)" },
+        { min: 4, max: 5, name: "Volunteer State Builder", icon: "🛠️", color: "#34d399", border: "rgba(52, 211, 153, 0.5)" },
+        { min: 6, max: 7, name: "Oak Ridge Analyst", icon: "⚛️", color: "#a78bfa", border: "rgba(167, 139, 250, 0.5)" },
+        { min: 8, max: 9, name: "Music City Virtuoso", icon: "🎸", color: "#fbbf24", border: "rgba(251, 191, 36, 0.5)" },
+        { min: 10, max: 999, name: "Tennessee Python Legend", icon: "👑", color: "#fb923c", border: "rgba(251, 146, 60, 0.65)" }
+      ];
+
+      function getStreakTier(streakCount) {
+        return STREAK_TIERS.find(t => streakCount >= t.min && streakCount <= t.max) || STREAK_TIERS[0];
+      }
+
+      function createFreshMissionStats() {
+        const stats = {};
+        CHALLENGES.forEach(ch => {
+          stats[ch.id] = {
+            completed: false,
+            firstTry: false,
+            attempts: 0,
+            hintsUsed: 0,
+            pointsEarned: 0
+          };
+        });
+        return stats;
+      }
+
+      const state = {
+        student: {
+          firstName: "Guest",
+          lastName: "Student",
+          classPeriod: "",
+          isGuest: true
+        },
+        currentIdx: 0,
+        completedIds: new Set(),
+        firstTryPassedIds: new Set(),
+        attemptedCurrent: false,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        hintLevel: 0,
+        missionStats: createFreshMissionStats(),
+        submittedSnapshot: ""
+      };
+
+      // Cache DOM elements
+      const el = {
+        headerStudentDisplay: document.getElementById("headerStudentDisplay"),
+        editStudentBtn: document.getElementById("editStudentBtn"),
+        hudScore: document.getElementById("hudScore"),
+        hudStreak: document.getElementById("hudStreak"),
+        hudTierBadge: document.getElementById("hudTierBadge"),
+        hudTierIcon: document.getElementById("hudTierIcon"),
+        hudTierName: document.getElementById("hudTierName"),
+        openReportBtn: document.getElementById("openReportBtn"),
+        openCheatSheetBtn: document.getElementById("openCheatSheetBtn"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        soundIcon: document.getElementById("soundIcon"),
+
+        stageBadge: document.getElementById("stageBadge"),
+        stageTitleHeader: document.getElementById("stageTitleHeader"),
+        challengeCounterText: document.getElementById("challengeCounterText"),
+        progressPillsContainer: document.getElementById("progressPillsContainer"),
+
+        locationTag: document.getElementById("locationTag"),
+        missionTitle: document.getElementById("missionTitle"),
+        missionStory: document.getElementById("missionStory"),
+        objectivesList: document.getElementById("objectivesList"),
+        hintBtn: document.getElementById("hintBtn"),
+        hintBtnLabel: document.getElementById("hintBtnLabel"),
+        resetCodeBtn: document.getElementById("resetCodeBtn"),
+        hintBox: document.getElementById("hintBox"),
+
+        editorContainer: document.getElementById("editorContainer"),
+        editorFilename: document.getElementById("editorFilename"),
+        lineNumbers: document.getElementById("lineNumbers"),
+        codeEditor: document.getElementById("codeEditor"),
+        runCodeBtn: document.getElementById("runCodeBtn"),
+        nextMissionBtn: document.getElementById("nextMissionBtn"),
+        feedbackBox: document.getElementById("feedbackBox"),
+        feedbackTitle: document.getElementById("feedbackTitle"),
+        feedbackBody: document.getElementById("feedbackBody"),
+
+        ramCountBadge: document.getElementById("ramCountBadge"),
+        ramHeapContainer: document.getElementById("ramHeapContainer"),
+
+        studentCheckInModal: document.getElementById("studentCheckInModal"),
+        checkInModalTitle: document.getElementById("checkInModalTitle"),
+        studentCheckInForm: document.getElementById("studentCheckInForm"),
+        firstNameInput: document.getElementById("firstNameInput"),
+        lastNameInput: document.getElementById("lastNameInput"),
+        classPeriodInput: document.getElementById("classPeriodInput"),
+        guestCheckInBtn: document.getElementById("guestCheckInBtn"),
+
+        cheatSheetModal: document.getElementById("cheatSheetModal"),
+        closeCheatSheetBtn: document.getElementById("closeCheatSheetBtn"),
+        closeCheatSheetBtn2: document.getElementById("closeCheatSheetBtn2"),
+
+        summaryModal: document.getElementById("summaryModal"),
+        closeSummaryModalBtn: document.getElementById("closeSummaryModalBtn"),
+        reportMainHeading: document.getElementById("reportMainHeading"),
+        reportStudentName: document.getElementById("reportStudentName"),
+        reportClassPeriod: document.getElementById("reportClassPeriod"),
+        reportEditNameBtn: document.getElementById("reportEditNameBtn"),
+        reportTierIcon: document.getElementById("reportTierIcon"),
+        reportTierTitle: document.getElementById("reportTierTitle"),
+        reportStreakSubtext: document.getElementById("reportStreakSubtext"),
+        finalScoreValue: document.getElementById("finalScoreValue"),
+        finalBestStreak: document.getElementById("finalBestStreak"),
+        finalAccuracy: document.getElementById("finalAccuracy"),
+        finalMissionsCount: document.getElementById("finalMissionsCount"),
+        reportBreakdownBody: document.getElementById("reportBreakdownBody"),
+        completionTimestamp: document.getElementById("completionTimestamp"),
+
+        btnSubmitTeacher: document.getElementById("btn-submit-teacher"),
+        submissionStatus: document.getElementById("submission-status"),
+        submissionStatusText: document.getElementById("submissionStatusText"),
+        copyLmsBtn: document.getElementById("copyLmsBtn"),
+        printSummaryBtn: document.getElementById("printSummaryBtn"),
+        playAgainBtn: document.getElementById("playAgainBtn")
+      };
+
+      /**
+       * ============================================================================
+       * 5. HUD, STUDENT PROFILE & WORKSPACE RENDERING
+       * ============================================================================
+       */
+      function getFullStudentName() {
+        return `${state.student.firstName} ${state.student.lastName}`.trim() || "Guest Student";
+      }
+
+      function updateStudentHeaderDisplay() {
+        const name = getFullStudentName();
+        const period = state.student.classPeriod ? ` • ${state.student.classPeriod}` : "";
+        el.headerStudentDisplay.textContent = `${name}${period}`;
+      }
+
+      function updateHudStats(animateTier = false) {
+        el.hudScore.textContent = state.score;
+        el.hudStreak.textContent = state.streak;
+
+        const tier = getStreakTier(state.streak);
+        el.hudTierIcon.textContent = tier.icon;
+        el.hudTierName.textContent = tier.name;
+        el.hudTierBadge.style.color = tier.color;
+        el.hudTierBadge.style.borderColor = tier.border;
+
+        if (animateTier) {
+          el.hudTierBadge.classList.remove("animate-tier-pop");
+          void el.hudTierBadge.offsetWidth;
+          el.hudTierBadge.classList.add("animate-tier-pop");
+        }
+      }
+
+      function openStudentCheckInModal(isEditing = false) {
+        el.checkInModalTitle.textContent = isEditing ? "Edit Student Info" : "Student Check-In";
+        el.firstNameInput.value = state.student.isGuest ? "" : state.student.firstName;
+        el.lastNameInput.value = state.student.isGuest ? "" : state.student.lastName;
+        el.classPeriodInput.value = state.student.classPeriod || "";
+        el.studentCheckInModal.classList.remove("hidden");
+        setTimeout(() => el.firstNameInput.focus(), 40);
+      }
+
+      function updateLineNumbers() {
+        const count = Math.max(1, el.codeEditor.value.split("\n").length);
+        let nums = "";
+        for (let i = 1; i <= count; i++) {
+          nums += i + "<br>";
+        }
+        el.lineNumbers.innerHTML = nums;
+      }
+
+      function renderProgressPills() {
+        el.progressPillsContainer.innerHTML = "";
+        CHALLENGES.forEach((ch, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = ch.id;
+          btn.title = `${ch.title} (${ch.stageTitle})`;
+          btn.className = "m-pill";
+          if (idx === state.currentIdx) btn.classList.add("active");
+          else if (state.completedIds.has(ch.id)) btn.classList.add("completed");
+
+          btn.addEventListener("click", () => loadChallenge(idx));
+          el.progressPillsContainer.appendChild(btn);
+        });
+      }
+
+      function setFeedback(mode, title, htmlBody, showNext) {
+        el.feedbackBox.className = "console-box";
+        if (mode === "success") {
+          el.feedbackBox.classList.add("success");
+          el.feedbackTitle.style.color = "var(--emerald-300)";
+        } else if (mode === "error") {
+          el.feedbackBox.classList.add("error");
+          el.feedbackTitle.style.color = "var(--rose-400)";
+        } else if (mode === "warning") {
+          el.feedbackBox.classList.add("warning");
+          el.feedbackTitle.style.color = "var(--amber-300)";
+        } else {
+          el.feedbackTitle.style.color = "var(--sky-400)";
+        }
+
+        el.feedbackTitle.textContent = title;
+        el.feedbackBody.innerHTML = htmlBody;
+
+        if (showNext) {
+          el.nextMissionBtn.classList.remove("hidden");
+          el.nextMissionBtn.textContent =
+            state.currentIdx < CHALLENGES.length - 1 ? "Next Mission →" : "🏆 View Final Report";
+        } else {
+          el.nextMissionBtn.classList.add("hidden");
+        }
+      }
+
+      function renderMemoryVisualizer(scope, executionOrder) {
+        el.ramCountBadge.textContent = `${executionOrder.length} Object${executionOrder.length === 1 ? "" : "s"}`;
+        if (!executionOrder.length) {
+          el.ramHeapContainer.innerHTML = `
+            <div class="ram-empty">
+              <div style="font-size: 1.6rem; margin-bottom: 0.4rem;">🧠</div>
+              <strong>Memory Heap Empty</strong>
+              <span>Run valid Python variable assignments to inspect allocated RAM blocks.</span>
+            </div>
+          `;
+          return;
+        }
+
+        el.ramHeapContainer.innerHTML = executionOrder.map(varName => {
+          const item = scope[varName];
+          let formattedVal = String(item.value);
+          if (item.pyType === "str") formattedVal = `"${escapeHtml(item.value)}"`;
+          else if (item.pyType === "bool") formattedVal = item.value ? "True" : "False";
+
+          return `
+            <div class="mem-block type-${item.pyType}">
+              <div class="mem-top">
+                <span class="mem-name">${escapeHtml(item.name)}</span>
+                <span class="mem-addr">${item.address}</span>
+              </div>
+              <div class="mem-val">${formattedVal}</div>
+              <div class="mem-type">&lt;class '${item.pyType}'&gt;</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function loadChallenge(idx) {
+        state.currentIdx = idx;
+        state.attemptedCurrent = false;
+        const ch = CHALLENGES[idx];
+        const mStat = state.missionStats[ch.id];
+
+        el.stageBadge.textContent = `Stage ${ch.stage} of 5`;
+        el.stageTitleHeader.textContent = ch.stageTitle;
+        el.challengeCounterText.textContent = `Mission ${idx + 1} of ${CHALLENGES.length}`;
+
+        el.locationTag.textContent = ch.location;
+        el.missionTitle.textContent = ch.title;
+        el.missionStory.textContent = ch.story;
+        el.objectivesList.innerHTML = ch.objectives
+          .map(obj => `<li><span style="color: var(--sky-400);">▸</span><span>${obj}</span></li>`)
+          .join("");
+
+        // Restore hints if already used on this mission
+        state.hintLevel = mStat.hintsUsed;
+        if (state.hintLevel > 0) {
+          el.hintBox.classList.remove("hidden");
+          el.hintBox.innerHTML = ch.hints
+            .slice(0, state.hintLevel)
+            .map((h, i) => `<div><strong style="color: var(--amber-300);">Hint ${i + 1}:</strong> ${h}</div>`)
+            .join("");
+        } else {
+          el.hintBox.classList.add("hidden");
+          el.hintBox.innerHTML = "";
+        }
+        el.hintBtnLabel.textContent = `Need a Hint? (${state.hintLevel}/${ch.hints.length}) • -10 pts`;
+
+        el.editorFilename.textContent = ch.filename;
+        el.codeEditor.value = ch.starterCode;
+        updateLineNumbers();
+        renderMemoryVisualizer({}, []);
+
+        setFeedback(
+          "idle",
+          "Forge Diagnostic Output",
+          `Write your Python variable code in <code style="color: var(--sky-400);">${ch.filename}</code> and click <strong>Run &amp; Test Code</strong>.`,
+          state.completedIds.has(ch.id)
+        );
+
+        renderProgressPills();
+      }
+
+      function handleRunCode() {
+        const ch = CHALLENGES[state.currentIdx];
+        const mStat = state.missionStats[ch.id];
+        const rawCode = el.codeEditor.value;
+        const result = runPythonScript(rawCode);
+
+        if (!mStat.completed) {
+          mStat.attempts += 1;
+        }
+
+        if (!result.ok) {
+          state.attemptedCurrent = true;
+          state.streak = 0;
+          updateHudStats(false);
+          sfx.playError();
+          el.editorContainer.classList.remove("animate-shake");
+          void el.editorContainer.offsetWidth;
+          el.editorContainer.classList.add("animate-shake");
+          setFeedback("error", "Python Syntax / Name Diagnostic", escapeHtml(result.error), false);
+          return;
+        }
+
+        renderMemoryVisualizer(result.scope, result.executionOrder);
+
+        const missionError = ch.validate(result.scope, rawCode);
+        if (missionError) {
+          state.attemptedCurrent = true;
+          state.streak = 0;
+          updateHudStats(false);
+          sfx.playError();
+          setFeedback(
+            "warning",
+            "Code Ran, But Objective Incomplete",
+            `Your Python syntax is valid, however:<br><strong style="color: var(--amber-300);">→ ${escapeHtml(missionError)}</strong>`,
+            false
+          );
+          return;
+        }
+
+        // Mission Passed!
+        const alreadyCompleted = state.completedIds.has(ch.id);
+        let tierLeveledUp = false;
+        let bonusNote = "";
+
+        if (!alreadyCompleted) {
+          const prevTier = getStreakTier(state.streak);
+          state.completedIds.add(ch.id);
+          mStat.completed = true;
+
+          const isCleanFirstTry = !state.attemptedCurrent && mStat.attempts === 1;
+          if (isCleanFirstTry) {
+            state.firstTryPassedIds.add(ch.id);
+            mStat.firstTry = true;
+            state.streak += 1;
+          } else {
+            state.streak = 0;
+          }
+
+          if (state.streak > state.bestStreak) {
+            state.bestStreak = state.streak;
+          }
+
+          const newTier = getStreakTier(state.streak);
+          tierLeveledUp = newTier.name !== prevTier.name && state.streak > 0;
+
+          const basePts = 100;
+          const streakBonus = isCleanFirstTry ? state.streak * 25 : 0;
+          const hintPenalty = mStat.hintsUsed * 10;
+          const earned = Math.max(25, basePts + streakBonus - hintPenalty);
+
+          mStat.pointsEarned = earned;
+          state.score += earned;
+          updateHudStats(tierLeveledUp);
+
+          bonusNote = ` (+${earned} pts${streakBonus > 0 ? `, includes +${streakBonus} streak bonus` : ""})`;
+        }
+
+        sfx.playSuccess();
+        renderProgressPills();
+
+        const varsSummary = result.executionOrder
+          .map(k => `<code style="color: var(--emerald-300);">${escapeHtml(k)}</code> (${result.scope[k].pyType})`)
+          .join(", ");
+
+        const tierBanner = tierLeveledUp
+          ? `<div style="margin-top: 0.45rem; color: var(--amber-300); font-weight: 700;">🎉 New Streak Tier Unlocked: ${getStreakTier(state.streak).icon} ${getStreakTier(state.streak).name}!</div>`
+          : "";
+
+        setFeedback(
+          "success",
+          `Unit Tests Passed!${bonusNote}`,
+          `Great work, ${escapeHtml(state.student.firstName)}! Python allocated ${varsSummary} in RAM.${tierBanner}`,
+          true
+        );
+      }
+
+      /**
+       * ============================================================================
+       * 6. FINAL REPORT & GOOGLE APPS SCRIPT GRADEBOOK SUBMISSION
+       * ============================================================================
+       */
+      function getCurrentSnapshotKey() {
+        return `${getFullStudentName()}|${state.student.classPeriod}|${state.score}|${state.completedIds.size}`;
+      }
+
+      function updateSubmissionBannerState() {
+        const endpoint = getActiveSheetEndpoint();
+        const currentKey = getCurrentSnapshotKey();
+
+        el.submissionStatus.className = "status-banner no-print";
+
+        if (!endpoint) {
+          el.submissionStatus.classList.add("status-unconfigured");
+          el.submissionStatus.firstElementChild.textContent = "⚠️";
+          el.submissionStatusText.textContent =
+            "Teacher Google Sheet URL not configured yet — paste your Apps Script /exec URL into GOOGLE_SHEET_URL or use Copy Summary for LMS.";
+          el.btnSubmitTeacher.disabled = false;
+          return;
+        }
+
+        if (state.submittedSnapshot && state.submittedSnapshot === currentKey) {
+          el.submissionStatus.classList.add("status-success");
+          el.submissionStatus.firstElementChild.textContent = "✅";
+          el.submissionStatusText.textContent =
+            "Submitted to Teacher! Timestamp and score recorded in your teacher's gradebook.";
+          el.btnSubmitTeacher.disabled = true;
+          el.btnSubmitTeacher.textContent = "✓ Submitted to Teacher";
+          return;
+        }
+
+        el.btnSubmitTeacher.disabled = false;
+        el.btnSubmitTeacher.textContent = "📤 Submit Score to Teacher";
+
+        if (state.student.isGuest) {
+          el.submissionStatus.classList.add("status-guest");
+          el.submissionStatus.firstElementChild.textContent = "👤";
+          el.submissionStatusText.textContent =
+            "You are currently signed in as Guest Student. Click 'Edit Name / Period' above to enter your real name before submitting!";
+        } else {
+          el.submissionStatus.classList.add("status-ready");
+          el.submissionStatus.firstElementChild.textContent = "ℹ️";
+          el.submissionStatusText.textContent =
+            `Ready to submit results for ${getFullStudentName()}${state.student.classPeriod ? " (" + state.student.classPeriod + ")" : ""}.`;
+        }
+      }
+
+      function buildReportMetrics() {
+        const completedCount = state.completedIds.size;
+        const accuracyPct =
+          completedCount > 0
+            ? Math.round((state.firstTryPassedIds.size / completedCount) * 100)
+            : 0;
+        const peakTier = getStreakTier(state.bestStreak);
+
+        const breakdownCompact = CHALLENGES.map(ch => {
+          const st = state.missionStats[ch.id];
+          const flag = st.completed ? (st.firstTry ? "1st" : "OK") : "--";
+          return `M${ch.id}:${flag}(${st.pointsEarned})`;
+        }).join(", ");
+
+        return {
+          completedCount,
+          accuracyPct,
+          peakTier,
+          breakdownCompact
+        };
+      }
+
+      function showSummaryScreen(isFinalVictory = false) {
+        if (isFinalVictory) sfx.playVictory();
+
+        const { completedCount, accuracyPct, peakTier } = buildReportMetrics();
+
+        el.reportMainHeading.textContent =
+          completedCount === CHALLENGES.length
+            ? "CodeTN: Variable Forge Mastered!"
+            : "CodeTN: Progress & Performance Report";
+
+        el.reportStudentName.textContent = getFullStudentName();
+        el.reportClassPeriod.textContent = state.student.classPeriod
+          ? `Class Period: ${state.student.classPeriod}`
+          : "Class Period: Not Specified";
+
+        el.reportTierIcon.textContent = peakTier.icon;
+        el.reportTierTitle.textContent = peakTier.name;
+        el.reportStreakSubtext.textContent = `Best Streak: ${state.bestStreak} • Current Streak: ${state.streak}`;
+
+        el.finalScoreValue.textContent = state.score;
+        el.finalBestStreak.textContent = state.bestStreak;
+        el.finalAccuracy.textContent = `${accuracyPct}%`;
+        el.finalMissionsCount.textContent = `${completedCount} / ${CHALLENGES.length}`;
+
+        const now = new Date();
+        el.completionTimestamp.textContent = `Report Generated: ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+
+        el.reportBreakdownBody.innerHTML = CHALLENGES.map(ch => {
+          const st = state.missionStats[ch.id];
+          let statusHtml = `<span style="color: var(--text-400);">Pending</span>`;
+          if (st.completed && st.firstTry) {
+            statusHtml = `<span style="color: var(--emerald-300); font-weight: 700;">★ 1st-Try</span>`;
+          } else if (st.completed) {
+            statusHtml = `<span style="color: var(--sky-400); font-weight: 700;">✓ Passed</span>`;
+          }
+
+          return `
+            <tr>
+              <td style="font-family: var(--font-mono); color: var(--text-400);">${ch.id}</td>
+              <td>
+                <div style="font-weight: 700; color: var(--text-100);">${escapeHtml(ch.title.replace(/^Mission \d+:\s*/, ""))}</div>
+                <div style="font-size: 0.68rem; color: var(--text-400);">Stage ${ch.stage}: ${escapeHtml(ch.stageTitle)}</div>
+              </td>
+              <td style="text-align: center;">${statusHtml}</td>
+              <td style="text-align: center; font-family: var(--font-mono);">${st.attempts}</td>
+              <td style="text-align: center; font-family: var(--font-mono);">${st.hintsUsed}</td>
+              <td style="text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--amber-300);">${st.pointsEarned}</td>
+            </tr>
+          `;
+        }).join("");
+
+        updateSubmissionBannerState();
+        el.summaryModal.classList.remove("hidden");
+      }
+
+      function handleSubmitToTeacher() {
+        const endpoint = getActiveSheetEndpoint();
+        if (!endpoint) {
+          updateSubmissionBannerState();
+          return;
+        }
+
+        if (state.student.isGuest) {
+          openStudentCheckInModal(true);
+          return;
+        }
+
+        const currentKey = getCurrentSnapshotKey();
+        if (state.submittedSnapshot === currentKey) {
+          return;
+        }
+
+        const { completedCount, accuracyPct, peakTier, breakdownCompact } = buildReportMetrics();
+
+        const payload = {
+          firstName: state.student.firstName,
+          lastName: state.student.lastName,
+          period: state.student.classPeriod || "Unassigned",
+          score: state.score,
+          bestStreak: state.bestStreak,
+          streakLevel: `${peakTier.icon} ${peakTier.name}`,
+          accuracy: `${accuracyPct}%`,
+          missionsCompleted: `${completedCount}/${CHALLENGES.length}`,
+          breakdown: breakdownCompact
+        };
+
+        el.btnSubmitTeacher.disabled = true;
+        el.btnSubmitTeacher.textContent = "⏳ Sending...";
+        el.submissionStatus.className = "status-banner status-sending no-print";
+        el.submissionStatus.firstElementChild.textContent = "⏳";
+        el.submissionStatusText.textContent = "Sending results to teacher's gradebook...";
+
+        fetch(endpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        })
+          .then(() => {
+            state.submittedSnapshot = currentKey;
+            const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            el.submissionStatus.className = "status-banner status-success no-print";
+            el.submissionStatus.firstElementChild.textContent = "✅";
+            el.submissionStatusText.textContent = `Submitted to Teacher! Timestamp recorded at ${timeStr}.`;
+            el.btnSubmitTeacher.disabled = true;
+            el.btnSubmitTeacher.textContent = "✓ Submitted to Teacher";
+            sfx.playSuccess();
+          })
+          .catch(() => {
+            el.submissionStatus.className = "status-banner status-unconfigured no-print";
+            el.submissionStatus.firstElementChild.textContent = "⚠️";
+            el.submissionStatusText.textContent =
+              "Network error while sending to Google Sheet. Please check your internet connection or use 'Copy Summary for LMS'.";
+            el.btnSubmitTeacher.disabled = false;
+            el.btnSubmitTeacher.textContent = "📤 Retry Submit to Teacher";
+          });
+      }
+
+      function copyLmsSummaryToClipboard() {
+        const { completedCount, accuracyPct, peakTier } = buildReportMetrics();
+        const text = [
+          "=== CodeTN: Variable Forge — Student Performance Report ===",
+          `Student: ${getFullStudentName()}`,
+          state.student.classPeriod ? `Class Period: ${state.student.classPeriod}` : null,
+          `Final Score: ${state.score} pts`,
+          `Best Streak: ${state.bestStreak} (Current Streak: ${state.streak})`,
+          `Peak Streak Level: ${peakTier.icon} ${peakTier.name}`,
+          `Missions Completed: ${completedCount} / ${CHALLENGES.length} (${accuracyPct}% 1st-Try Accuracy)`,
+          `Date: ${new Date().toLocaleDateString()}`
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.left = "-9999px";
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand("copy");
+          el.submissionStatus.className = "status-banner status-success no-print";
+          el.submissionStatus.firstElementChild.textContent = "📋";
+          el.submissionStatusText.textContent = "Summary copied to clipboard! Paste it into Canvas, Google Classroom, or Schoology.";
+        } catch (e) {
+          // Ignore clipboard error
+        }
+        document.body.removeChild(temp);
+      }
+
+      /**
+       * ============================================================================
+       * 7. EVENT LISTENERS & INITIALIZATION
+       * ============================================================================
+       */
+      el.codeEditor.addEventListener("input", updateLineNumbers);
+      el.codeEditor.addEventListener("keydown", e => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = el.codeEditor.selectionStart;
+          const end = el.codeEditor.selectionEnd;
+          el.codeEditor.value =
+            el.codeEditor.value.substring(0, start) + "    " + el.codeEditor.value.substring(end);
+          el.codeEditor.selectionStart = el.codeEditor.selectionEnd = start + 4;
+          updateLineNumbers();
+        } else if (e.key === "Enter" && e.shiftKey) {
+          e.preventDefault();
+          handleRunCode();
+        }
+      });
+
+      el.runCodeBtn.addEventListener("click", handleRunCode);
+
+      el.nextMissionBtn.addEventListener("click", () => {
+        if (state.currentIdx < CHALLENGES.length - 1) {
+          loadChallenge(state.currentIdx + 1);
+        } else {
+          showSummaryScreen(true);
+        }
+      });
+
+      el.resetCodeBtn.addEventListener("click", () => {
+        const ch = CHALLENGES[state.currentIdx];
+        el.codeEditor.value = ch.starterCode;
+        updateLineNumbers();
+        renderMemoryVisualizer({}, []);
+        setFeedback("idle", "Editor Reset", "Starter template restored.", false);
+      });
+
+      el.hintBtn.addEventListener("click", () => {
+        const ch = CHALLENGES[state.currentIdx];
+        const mStat = state.missionStats[ch.id];
+        if (state.hintLevel < ch.hints.length) {
+          state.hintLevel += 1;
+          if (!mStat.completed) {
+            mStat.hintsUsed = Math.max(mStat.hintsUsed, state.hintLevel);
+          }
+        }
+        el.hintBtnLabel.textContent = `Need a Hint? (${state.hintLevel}/${ch.hints.length}) • -10 pts`;
+        el.hintBox.classList.remove("hidden");
+        el.hintBox.innerHTML = ch.hints
+          .slice(0, state.hintLevel)
+          .map((h, i) => `<div><strong style="color: var(--amber-300);">Hint ${i + 1}:</strong> ${h}</div>`)
+          .join("");
+      });
+
+      // Student Check-In Form
+      el.studentCheckInForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const fName = el.firstNameInput.value.trim();
+        const lName = el.lastNameInput.value.trim();
+        const period = el.classPeriodInput.value.trim();
+
+        state.student.firstName = fName || "Guest";
+        state.student.lastName = lName || "Student";
+        state.student.classPeriod = period;
+        state.student.isGuest = !(fName && lName);
+
+        updateStudentHeaderDisplay();
+        el.studentCheckInModal.classList.add("hidden");
+
+        if (!el.summaryModal.classList.contains("hidden")) {
+          showSummaryScreen(false);
+        }
+      });
+
+      el.guestCheckInBtn.addEventListener("click", () => {
+        state.student.firstName = "Guest";
+        state.student.lastName = "Student";
+        state.student.classPeriod = el.classPeriodInput.value.trim();
+        state.student.isGuest = true;
+        updateStudentHeaderDisplay();
+        el.studentCheckInModal.classList.add("hidden");
+
+        if (!el.summaryModal.classList.contains("hidden")) {
+          showSummaryScreen(false);
+        }
+      });
+
+      el.editStudentBtn.addEventListener("click", () => openStudentCheckInModal(true));
+      el.reportEditNameBtn.addEventListener("click", () => openStudentCheckInModal(true));
+
+      // Cheat Sheet Modal
+      el.openCheatSheetBtn.addEventListener("click", () => el.cheatSheetModal.classList.remove("hidden"));
+      el.closeCheatSheetBtn.addEventListener("click", () => el.cheatSheetModal.classList.add("hidden"));
+      el.closeCheatSheetBtn2.addEventListener("click", () => el.cheatSheetModal.classList.add("hidden"));
+      el.cheatSheetModal.addEventListener("click", e => {
+        if (e.target === el.cheatSheetModal) el.cheatSheetModal.classList.add("hidden");
+      });
+
+      // Sound Toggle
+      el.soundToggleBtn.addEventListener("click", () => {
+        sfx.muted = !sfx.muted;
+        el.soundIcon.textContent = sfx.muted ? "🔇" : "🔊";
+      });
+
+      // Final Report Modal & Teacher Submission
+      el.openReportBtn.addEventListener("click", () => showSummaryScreen(false));
+      el.closeSummaryModalBtn.addEventListener("click", () => el.summaryModal.classList.add("hidden"));
+      el.summaryModal.addEventListener("click", e => {
+        if (e.target === el.summaryModal) el.summaryModal.classList.add("hidden");
+      });
+      el.btnSubmitTeacher.addEventListener("click", handleSubmitToTeacher);
+      el.copyLmsBtn.addEventListener("click", copyLmsSummaryToClipboard);
+      el.printSummaryBtn.addEventListener("click", () => window.print());
+
+      el.playAgainBtn.addEventListener("click", () => {
+        state.currentIdx = 0;
+        state.completedIds.clear();
+        state.firstTryPassedIds.clear();
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.submittedSnapshot = "";
+        state.missionStats = createFreshMissionStats();
+        updateHudStats(false);
+        el.summaryModal.classList.add("hidden");
+        loadChallenge(0);
+        openStudentCheckInModal(false);
+      });
+
+      // Initialize App
+      window.addEventListener("DOMContentLoaded", () => {
+        updateStudentHeaderDisplay();
+        updateHudStats(false);
+        loadChallenge(0);
+        openStudentCheckInModal(false);
+      });
+    })();
+  </script>
+</body>
+</html>
